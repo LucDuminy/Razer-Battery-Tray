@@ -14,17 +14,34 @@ def read_battery():
         h.close()
 
 
-def update(tray):
+import threading
+
+POLL_SECONDS = 120
+stop = threading.Event()
+last = {"percent": "unset"}       # a value no real reading can equal
+
+
+def update(tray, force=False):
     percent = read_battery()
+    if percent == last["percent"] and not force:
+        return                    # nothing changed, so skip the redraw
+    last["percent"] = percent
     tray.icon = make_icon(percent)
     tray.title = "Basilisk V4: no reading" if percent is None else f"Basilisk V4: {percent}%"
 
 
+def worker(tray):
+    while not stop.is_set():
+        update(tray)
+        stop.wait(POLL_SECONDS)   # sleeps with zero CPU; wakes early on Quit
+
+
 def on_refresh(tray, item):
-    update(tray)
+    update(tray, force=True)
 
 
 def on_quit(tray, item):
+    stop.set()
     tray.stop()
 
 
@@ -38,5 +55,5 @@ tray = pystray.Icon(
     ),
 )
 
-update(tray)   # take one reading before showing the icon
-tray.run()     # blocks until Quit is clicked
+threading.Thread(target=worker, args=(tray,), daemon=True).start()
+tray.run()

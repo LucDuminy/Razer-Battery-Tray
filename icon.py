@@ -1,6 +1,14 @@
 from PIL import Image, ImageDraw, ImageFont
+from functools import lru_cache
 
 SIZE = 64   # canvas size in pixels; Windows scales it down
+
+@lru_cache(maxsize=None)          # remembers results: same size in, same font object out
+def get_font(size):
+    try:
+        return ImageFont.truetype("arialbd.ttf", size)
+    except OSError:
+        return ImageFont.load_default()
 
 def colour_for(percent):
     if percent is None:
@@ -9,7 +17,7 @@ def colour_for(percent):
         return (60, 200, 90, 255)      # green, above 30%
     if percent > 15:
         return (255, 165, 0, 255)      # orange, above 15%
-    return (230, 50, 50, 255)          # red, below 15%
+    return (230, 50, 50, 255)          # red, 15% or below
 
 
 def make_icon(percent):
@@ -19,10 +27,8 @@ def make_icon(percent):
     draw = ImageDraw.Draw(img)
 
     font_size = 34 if len(text) == 3 else 46              # "100" needs to be smaller
-    try:
-        font = ImageFont.truetype("arialbd.ttf", font_size)
-    except OSError:
-        font = ImageFont.load_default()                   # fallback if font missing
+    
+    font = get_font(font_size)
 
     # measure the text so we can centre it
     left, top, right, bottom = draw.textbbox((0, 0), text, font=font)
