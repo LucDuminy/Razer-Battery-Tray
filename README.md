@@ -24,5 +24,9 @@ is drawn with Pillow and displayed with pystray.
 
 ## Limitations
 Tested only on the Basilisk V4 HyperSpeed with its wireless dongle, on
-Windows 11. Other Razer devices may use different IDs or interfaces.
+Windows 11.
+
+Other Razer devices may use different IDs or interfaces.
 Not affiliated with Razer.
+
+From my testing the mouse is not picked up when plugged in and charging, the mouse stops using the dongle when plugged in.
