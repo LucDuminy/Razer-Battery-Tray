@@ -1,6 +1,13 @@
+import threading
+
 import pystray
+
 import razer
 from icon import make_icon
+
+POLL_SECONDS = 120
+stop = threading.Event()
+last = {"percent": "unset"}       # a value no real reading can equal
 
 
 def read_battery():
@@ -12,13 +19,6 @@ def read_battery():
         return razer.get_battery(h)
     finally:
         h.close()
-
-
-import threading
-
-POLL_SECONDS = 120
-stop = threading.Event()
-last = {"percent": "unset"}       # a value no real reading can equal
 
 
 def update(tray, force=False):
