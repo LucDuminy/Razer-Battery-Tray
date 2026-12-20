@@ -1,4 +1,5 @@
 # Razer Battery Tray
+![alt text](app_preview.png)
 
 A lightweight Windows tray app that shows a Razer Basilisk V4 HyperSpeed's
 battery level as an icon, without needing Razer Synapse.
