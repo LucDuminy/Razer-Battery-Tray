@@ -1,41 +1,42 @@
-import hid
-import time
-
-VID = 0x1532
-PID = 0xEA
+import pystray
+import razer
+from icon import make_icon
 
 
-def build_packet(txn, cmd_class, cmd_id, data_size):
-    buf = bytearray(91)
-    buf[2] = txn
-    buf[6] = data_size
-    buf[7] = cmd_class
-    buf[8] = cmd_id
-
-    crc = 0
-    for i in range(3, 89):
-        crc ^= buf[i]
-    buf[89] = crc
-    return bytes(buf)
-
-
-for n, d in enumerate(hid.enumerate(VID, PID)):
-    label = f"entry {n}: interface {d['interface_number']}, usage {d['usage_page']:#x}/{d['usage']:#x}"
-    h = hid.device()
+def read_battery():
+    """Open the dongle, read the battery, close it. Returns percent or None."""
+    h = razer.open_control()
+    if h is None:
+        return None
     try:
-        h.open_path(d["path"])
-    except Exception as e:
-        print(label, "-> open failed:", e)
-        continue
+        return razer.get_battery(h)
+    finally:
+        h.close()
 
-    for txn in (0x1F, 0x3F, 0xFF):
-        try:
-            h.send_feature_report(build_packet(txn, 0x07, 0x80, 0x02))
-            time.sleep(0.1)
-            resp = h.get_feature_report(0, 91)
-            print(label, f"txn={txn:#04x} -> status={resp[1]}, "
-                  f"resp[9]={resp[9]}, resp[10]={resp[10]}")
-        except Exception as e:
-            print(label, f"txn={txn:#04x} -> error:", e)
 
-    h.close()
+def update(tray):
+    percent = read_battery()
+    tray.icon = make_icon(percent)
+    tray.title = "Basilisk V4: no reading" if percent is None else f"Basilisk V4: {percent}%"
+
+
+def on_refresh(tray, item):
+    update(tray)
+
+
+def on_quit(tray, item):
+    tray.stop()
+
+
+tray = pystray.Icon(
+    "razer_battery",
+    make_icon(None),
+    "Basilisk V4",
+    menu=pystray.Menu(
+        pystray.MenuItem("Refresh now", on_refresh),
+        pystray.MenuItem("Quit", on_quit),
+    ),
+)
+
+update(tray)   # take one reading before showing the icon
+tray.run()     # blocks until Quit is clicked
