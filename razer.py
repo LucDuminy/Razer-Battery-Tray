@@ -1,0 +1,6 @@
+import time, hid
+
+VID = 0x1532
+PID = 0xEA
+CONTROL_INTERFACE = 3
+TXN = 0X1F
